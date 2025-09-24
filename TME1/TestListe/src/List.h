@@ -34,10 +34,8 @@ public:
 	const std::string & operator[] (size_t index) const ;
 
 	void push_back (const std::string& val) ;
-
-	void push_front (const std::string& val) {
-		tete = new Chainon(val,tete);
-	}
+	// FAUTE: double implémentation
+	void push_front (const std::string& val);
 
 	bool empty() ;
 

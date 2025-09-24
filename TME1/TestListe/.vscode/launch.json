@@ -5,7 +5,8 @@
             "name": "Debug TestList",
             "type": "cppdbg",
             "request": "launch",
-            "program": "${command:cmake.launchTargetPath}",
+            
+            "program": "${workspaceFolder}/build-debug/TestList",
             "args": [],
             "stopAtEntry": false,
             "cwd": "${workspaceFolder}",
