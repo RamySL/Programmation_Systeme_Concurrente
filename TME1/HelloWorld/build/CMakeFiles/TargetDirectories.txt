@@ -1,0 +1,3 @@
+/home/ramy/M1/PSCR/PSCR-TME/TME1/HelloWorld/build/CMakeFiles/HelloWorld.dir
+/home/ramy/M1/PSCR/PSCR-TME/TME1/HelloWorld/build/CMakeFiles/edit_cache.dir
+/home/ramy/M1/PSCR/PSCR-TME/TME1/HelloWorld/build/CMakeFiles/rebuild_cache.dir
