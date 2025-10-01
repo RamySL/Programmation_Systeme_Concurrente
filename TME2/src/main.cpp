@@ -24,7 +24,7 @@ int main(int argc, char** argv) {
 	// Allow filename as optional first argument, default to project-root/WarAndPeace.txt
 	// Optional second argument is mode (e.g. "count" or "unique").
 	string filename = "../WarAndPeace.txt";
-	string mode = "count";
+	string mode = "freq";
 	if (argc > 1) filename = argv[1];
 	if (argc > 2) mode = argv[2];
 
@@ -50,9 +50,9 @@ int main(int argc, char** argv) {
 			word = cleanWord(word);
 
 			// word est maintenant "tout propre"
-			if (nombre_lu % 100 == 0)
-				// on affiche un mot "propre" sur 100
-				cout << nombre_lu << ": "<< word << endl;
+			//if (nombre_lu % 100 == 0)
+				 //on affiche un mot "propre" sur 100
+			//	cout << nombre_lu << ": "<< word << endl;
 			nombre_lu++;
 		}
 	input.close();
@@ -63,19 +63,72 @@ int main(int argc, char** argv) {
 		// skeleton for unique mode
 		// before the loop: declare a vector "seen"
 		// TODO
-
+		vector<string> seen;
+		bool found;
 		while (input >> word) {
 			// élimine la ponctuation et les caractères spéciaux
 			word = cleanWord(word);
+			found = false;
+			for (int i =0; i<seen.size() && (!found);++i){
+				if (seen[i] == word){
+					found = true;
+				}
+			}
+			if (!found){
+				seen.push_back(word);
+			}
 
-			// add to seen if it is new
-			// TODO
 		}
-	input.close();
-	// TODO
-	// cout << "Found " << seen.size() << " unique words." << endl;
+		input.close();
+		cout << "Finished parsing." << endl;
+		cout << "Found : " << seen.size() << " unique words." << endl;
 
-	} else {
+	} else if (mode == "freq"){
+		vector<pair<string,int>> seen_freq;
+		bool found;
+		while (input >> word) {
+			// élimine la ponctuation et les caractères spéciaux
+			word = cleanWord(word);
+			found = false;
+			for (int i =0; i<seen_freq.size() && !found;++i){
+				if (seen_freq[i].first == word){
+					found = true;
+					seen_freq[i].second ++;
+				}
+			}
+			if (!found){
+				seen_freq.push_back(pair(word,1));
+			}
+
+		}
+		input.close();
+		cout << "Finished parsing." << endl;
+		// Recherhce de mots donnés
+		found = false;
+		for (int i =0; i<seen_freq.size() && !found;++i){
+				pair<string,int> curr = seen_freq[i];
+				if (curr.first == "toto"){
+					found = true;
+					//cout << "Found : " << curr.second << " occ." << endl;
+				}
+		}
+		if (!found){
+			//cout << "Found : " << 0 << " occ." << endl;
+		}
+		// Sort
+		std::sort(seen_freq.begin(), seen_freq.end(), 
+			[](const pair<string,int> p1, const pair<string,int> p2)
+			{
+				return p1.second > p2.second;
+			}
+		);
+		for (int i =0; i<10;++i){
+			cout << "Le " << i+1 << "mot avec le plus d'occurences : "
+			<< seen_freq[i].first << " avec " << seen_freq[i].second
+			<< " occurences" << endl;
+		}
+	
+	}else {
 		// unknown mode: print usage and exit
 		cerr << "Unknown mode '" << mode << "'. Supported modes: count, unique" << endl;
 		input.close();

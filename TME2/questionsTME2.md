@@ -7,7 +7,7 @@ Instructions : copiez vos réponses dans ce fichier (sous la question correspond
 Réponse (collez une trace ici) :
 
 ```
-trace
+566193 mots
 ```
 
 
@@ -19,13 +19,13 @@ trace
 
 Réponse :
 
-Runtime debug avec trace :
+Runtime debug avec trace : 3123 ms
 
-Runtime debug sans trace :
+Runtime debug sans trace : 2900 ms
 
-Runtime release avec trace :
+Runtime release avec trace : 576 ms
 
-Runtime release sans trace :
+Runtime release sans trace : 303 ms
 
 (mesures nfs vs tmp si à la ppti)
 
@@ -36,15 +36,21 @@ Exécutez le programme sur le fichier WarAndPeace.txt fourni. Combien y a-t-il d
 Réponse (collez une trace ici) :
 
 ```
-trace
+- il ya : 20333 mots différents
+- temps (debug) : 24219 ms
+- temps (release): 4615 ms
 ```
 
 4) Modifiez le programme pour introduire le mode "freq" qui calcule le nombre d'occurrences de chaque mot (fréquence). 
 Pour cela, on adaptera le code précédent pour utiliser un vecteur qui stocke des `pair<string,int>` au lieu de stocker juste des string. 
 Afficher le nombre d'occurrences des mots "war", "peace" et "toto".
-
+'''
 Réponse :
 
+war : 298 occurences
+peace : 114 occurences
+toto : 0
+'''
 
 5) Trier ce vecteur de paires par nombre d'occurrences décroissantes à l'aide de `std::sort` puis afficher les dix mots les plus fréquents. 
 
@@ -73,7 +79,17 @@ int main_sort () {
 }
 ```
 
-Réponse :
+Réponse : Les 10 mots les plus fréquents : 
+Le 1mot avec le plus d'occurences : the avec 34562 occurences
+Le 2mot avec le plus d'occurences : and avec 22148 occurences
+Le 3mot avec le plus d'occurences : to avec 16709 occurences
+Le 4mot avec le plus d'occurences : of avec 14990 occurences
+Le 5mot avec le plus d'occurences : a avec 10513 occurences
+Le 6mot avec le plus d'occurences : he avec 9809 occurences
+Le 7mot avec le plus d'occurences : in avec 8800 occurences
+Le 8mot avec le plus d'occurences : his avec 7965 occurences
+Le 9mot avec le plus d'occurences : that avec 7806 occurences
+Le 10mot avec le plus d'occurences : was avec 7327 occurences
 
 
 6) Quelle est la complexité de ce code en temps et mémoire ? Donnez une trace avec temps d'exécution en mode release.
