@@ -8,6 +8,8 @@
         "${workspaceFolder}/src"
     ],
     "files.associations": {
-        "*.h": "cpp"
+        "*.ejs": "html",
+        "*.h": "cpp",
+        "iostream": "cpp"
     }
 }

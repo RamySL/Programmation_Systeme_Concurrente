@@ -63,7 +63,7 @@ public:
         delete[] empty_copy;
     }
 
-    /*
+    
     static void testCompare() {
         std::cout << "\n--- Testing compare ---" << std::endl;
         test_assert(compare("abc", "abc") == 0, "compare equal strings");
@@ -75,9 +75,8 @@ public:
         test_assert(compare("", "a") < 0, "empty < non-empty");
         test_assert(compare("a", "") > 0, "non-empty > empty");
     }
-    */
-
-    /*
+    
+    
     static void testConstructorAndOutput() {
         std::cout << "\n--- Testing String constructor and output ---" << std::endl;
         String s1("Hello, World!");
@@ -85,9 +84,9 @@ public:
         test_assert(contentsMatch(s1, String("Hello, World!")), "constructor contents match");
         // Destructor tested with valgrind and traces
     }
-    */
+    
 
-    /*
+    
     static void testCopyConstructor() {
         std::cout << "\n--- Testing copy constructor ---" << std::endl;
         String s1("Copy Test");
@@ -97,9 +96,9 @@ public:
         test_assert(contentsMatch(s1, s2), "copy ctor contents match");
         std::cout << "s2 (copy of s1): " << s2 << std::endl; // Visual check
     }
-    */
+    
 
-    /*
+    
     static void testAssignmentOperator() {
         std::cout << "\n--- Testing assignment operator ---" << std::endl;
         String s1("Assign Test");
@@ -116,7 +115,7 @@ public:
         test_assert(getData(s4) == old_data, "self-assignment keeps data pointer");
         test_assert(contentsMatch(s4, String("Self Assign")), "self-assignment contents unchanged");
     }
-    */
+    
 
     /*
     static void testOperatorEqual() {
@@ -235,10 +234,10 @@ public:
     static void runAllTests() {
         testLength();
         testNewcopy();
-        // testCompare();
-        // testConstructorAndOutput();
-        // testCopyConstructor();
-        // testAssignmentOperator();
+        testCompare();
+        testConstructorAndOutput();
+        testCopyConstructor();
+        testAssignmentOperator();
         // testOperatorEqual();
         // testOperatorLess();
         // testRelOps();
