@@ -117,7 +117,7 @@ public:
     }
     
 
-    /*
+    
     static void testOperatorEqual() {
         std::cout << "\n--- Testing operator== ---" << std::endl;
         String s1("Equal");
@@ -133,9 +133,9 @@ public:
         test_assert(s1 == "Equal", "String == const char*");
         test_assert("Equal" == s1, "const char* == String");
     }
-    */
+    
 
-    /*
+    
     static void testOperatorLess() {
         std::cout << "\n--- Testing operator< ---" << std::endl;
         String s5("Apple");
@@ -147,7 +147,7 @@ public:
         test_assert(empty < s5, "empty < Apple");
         test_assert(!(s5 < empty), "not Apple < empty");
     }
-    */
+    
 
     /*
     static void testRelOps() {
@@ -165,12 +165,12 @@ public:
     }
     */
 
-    /*
+    
     static void testNewcat() {
         std::cout << "\n--- Testing newcat ---" << std::endl;
         const char* a = "Hello";
         const char* b = " World";
-        char* cat = newcat(a, b);
+        char* cat = newcat(a,b);
         test_assert(std::strcmp(cat, "Hello World") == 0, "newcat contents match");
         test_assert(cat != a && cat != b, "newcat new pointer");
         delete[] cat;
@@ -179,9 +179,9 @@ public:
         test_assert(std::strcmp(empty_cat, "Test") == 0, "empty + str");
         delete[] empty_cat;
     }
-    */
+    
 
-    /*
+    
     static void testOperatorPlus() {
         std::cout << "\n--- Testing operator+ ---" << std::endl;
         String s7("Hello");
@@ -200,9 +200,9 @@ public:
         // Natural rvalue from + (observe traces for copies before moves are added)
         String combined = s7 + s8 + String("!"); // Chains + , may involve temporaries
     }
-    */
+    
 
-    /*
+    
     static void testMoveConstructor() {
         std::cout << "\n--- Testing move constructor (observe traces for moves) ---" << std::endl;
         // Natural rvalue from function return
@@ -214,7 +214,7 @@ public:
         String s6 = String("Prvalue Test");
         test_assert(contentsMatch(s6, String("Prvalue Test")), "move ctor from prvalue contents match");
     }
-    */
+    
 
     /*
     static void testMoveAssignment() {
@@ -238,12 +238,12 @@ public:
         testConstructorAndOutput();
         testCopyConstructor();
         testAssignmentOperator();
-        // testOperatorEqual();
-        // testOperatorLess();
-        // testRelOps();
-        // testNewcat();
-        // testOperatorPlus();
-        // testMoveConstructor();
+        testOperatorEqual();
+        testOperatorLess();
+        //testRelOps();
+        testNewcat();
+        testOperatorPlus();
+        testMoveConstructor();
         // testMoveAssignment();
 
         std::cout << "\nAll uncommented tests completed." << std::endl;

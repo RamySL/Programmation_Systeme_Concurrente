@@ -14,7 +14,7 @@ size_t length(const char* s) {
 
 char* newcopy(const char* s) {
     size_t len = length(s);
-    char* res = new char[len];
+    char* res = new char[len+1];
 
     for (int i = 0; i<=len; ++i){
         res[i] = s[i];
@@ -48,6 +48,21 @@ int compare(const char* a, const char* b) {
             return cmp_loop(l_a, a, b, 0);
         }
     }
+}
+
+char* newcat(const char* a, const char* b){
+    int la = length(a);
+    int lb = length(b);
+    char* res = new char[la+lb+1];
+
+    for (int i = 0; i<la; ++i){
+        res[i] = a[i];
+    }
+    for (int i = 0; i<lb; ++i){
+        res[la+i] = b[i];
+    }
+    res[la+lb] = '\0';
+    return res;
 }
 
 }

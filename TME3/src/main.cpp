@@ -9,6 +9,9 @@
 #include <ios>
 #include "HashMap.h"
 #include "FileUtils.h"
+#include <thread>
+#include<atomic>
+#include<mutex>
 
 using namespace std;
 
@@ -20,7 +23,7 @@ int main(int argc, char **argv)
         // Optional second argument is mode (e.g. "freqstd" or "freq").
         // Optional third argument is num_threads (default 4).
         string filename = "../WarAndPeace.txt";
-        string mode = "freqstd";
+        string mode = "mt_hashes";
         int num_threads=4;
         if (argc > 1)
                 filename = argv[1];
@@ -51,7 +54,7 @@ int main(int argc, char **argv)
                 size_t unique_words = 0;
                 std::unordered_map<std::string, int> um;
                 std::string word;
-                while (input >> word) {
+                while (input >> word) { // le >> sur le ifstream coupe sur les espaces
                         word = pr::cleanWord(word);
                         if (!word.empty()) {
                                 total_words++;
@@ -88,7 +91,131 @@ int main(int argc, char **argv)
                 unique_words = pairs.size();
                 pr::printResults(total_words, unique_words, pairs, mode + ".freq");
 
-        } else {
+        } else if (mode == "partition"){
+                size_t total_words = 0;
+                size_t unique_words = 0;
+                std::unordered_map<std::string, int> um;
+                std::vector<std::streamoff> parti = pr::partition(filename,file_size,num_threads);
+
+                for (int i=0; i<parti.size()-1; i++){
+                        pr::processRange(filename, parti[i], parti[i+1], [&](const std::string& word) {
+                                total_words++;
+                                um[word]++;
+                        });
+                }
+                unique_words = um.size();
+                pairs.reserve(unique_words);
+                for (const auto& p : um) pairs.emplace_back(p);
+                pr::printResults(total_words, unique_words, pairs, mode + ".freq");
+
+        }else if(mode ==  "mt_naive"){
+                size_t total_words = 0;
+                size_t unique_words = 0;
+                std::unordered_map<std::string, int> um;
+                std::vector<std::streamoff> parti = pr::partition(filename,file_size,num_threads);
+                std::vector<thread> threads;
+                threads.reserve(num_threads);
+                
+                for (int i=0; i<num_threads; i++){
+                        threads.emplace_back([&,i](){
+                                pr::processRange(filename, parti[i], parti[i+1], [&](const std::string& word) {
+                                total_words++;
+                                um[word]++;
+                                });
+                        });    
+                }
+
+                /**for (auto& t : threads){
+                        t.join();
+                }**/
+                unique_words = um.size();
+                pairs.reserve(unique_words);
+                for (const auto& p : um) pairs.emplace_back(p);
+                pr::printResults(total_words, unique_words, pairs, mode + ".freq");
+
+        }else if(mode ==  "mt_atomic"){
+                std::atomic<size_t> total_words = 0;
+                size_t unique_words = 0;
+                std::unordered_map<std::string, int> um;
+                std::vector<std::streamoff> parti = pr::partition(filename,file_size,num_threads);
+                std::vector<thread> threads;
+                threads.reserve(num_threads);
+                
+                for (int i=0; i<num_threads; i++){
+                        threads.emplace_back([&,i](){
+                                pr::processRange(filename, parti[i], parti[i+1], [&](const std::string& word) {
+                                total_words++;
+                                um[word]++;
+                                });
+                        });    
+                }
+
+                for (auto& t : threads){
+                        t.join();
+                }
+                unique_words = um.size();
+                pairs.reserve(unique_words);
+                for (const auto& p : um) pairs.emplace_back(p);
+                pr::printResults(total_words, unique_words, pairs, mode + ".freq");
+        }else if(mode ==  "mt_mutex"){
+                std::mutex m;
+                size_t total_words = 0;
+                size_t unique_words = 0;
+                std::unordered_map<std::string, int> um;
+                std::vector<std::streamoff> parti = pr::partition(filename,file_size,num_threads);
+                std::vector<thread> threads;
+                threads.reserve(num_threads);
+                
+                for (int i=0; i<num_threads; i++){
+                        threads.emplace_back([&,i](){
+                                pr::processRange(filename, parti[i], parti[i+1], [&](const std::string& word) {
+                                        m.lock();
+                                        total_words++;
+                                        um[word]++;
+                                        m.unlock();
+                                });
+                        });    
+                }
+
+                for (auto& t : threads){
+                        t.join();
+                }
+                unique_words = um.size();
+                pairs.reserve(unique_words);
+                for (const auto& p : um) pairs.emplace_back(p);
+                pr::printResults(total_words, unique_words, pairs, mode + ".freq");
+        }else if(mode ==  "mt_hashes"){
+                vector<unordered_map<string,int> > hashes(num_threads);
+                std::atomic<size_t> total_words = 0;
+                size_t unique_words = 0;
+                std::unordered_map<std::string, int> um;
+                std::vector<std::streamoff> parti = pr::partition(filename,file_size,num_threads);
+                std::vector<thread> threads;
+                threads.reserve(num_threads);
+                
+                for (int i=0; i<num_threads; i++){
+                        threads.emplace_back([&,i](){
+                                pr::processRange(filename, parti[i], parti[i+1], [&](const std::string& word) {
+                                        total_words++;
+                                        hashes[i][word]++;
+                                });
+                        });    
+                }
+
+                for (const auto& h : threads){
+                       for (const auto& [key, value] : h) {
+                       }
+                        
+}       
+                }
+                for (auto &h: hashes){
+                        // On itere sur h et on affecte ou on somme les fréquences
+                }
+                unique_words = um.size();
+                pairs.reserve(unique_words);
+                for (const auto& p : um) pairs.emplace_back(p);
+                pr::printResults(total_words, unique_words, pairs, mode + ".freq");
+        }else {
                 cerr << "Unknown mode '" << mode << "'. Supported modes: freqstd, freq, freqstdf" << endl;
                 return 1;
         }
