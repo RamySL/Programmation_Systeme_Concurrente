@@ -185,7 +185,7 @@ int main(int argc, char **argv)
                 for (const auto& p : um) pairs.emplace_back(p);
                 pr::printResults(total_words, unique_words, pairs, mode + ".freq");
         }else if(mode ==  "mt_hashes"){
-                vector<unordered_map<string,int> > hashes(num_threads);
+                vector<unordered_map<string,int>> hashes(num_threads);
                 std::atomic<size_t> total_words = 0;
                 size_t unique_words = 0;
                 std::unordered_map<std::string, int> um;
@@ -193,28 +193,32 @@ int main(int argc, char **argv)
                 std::vector<thread> threads;
                 threads.reserve(num_threads);
                 
+                
                 for (int i=0; i<num_threads; i++){
                         threads.emplace_back([&,i](){
                                 pr::processRange(filename, parti[i], parti[i+1], [&](const std::string& word) {
                                         total_words++;
-                                        hashes[i][word]++;
+                                        ++hashes[i][word];
                                 });
                         });    
                 }
 
-                for (const auto& h : threads){
-                       for (const auto& [key, value] : h) {
-                       }
-                        
-}       
+                
+                for (auto& t : threads){
+                        t.join();
                 }
+                        
                 for (auto &h: hashes){
                         // On itere sur h et on affecte ou on somme les fréquences
+                        for (const auto& [key, value] : h) {
+                                um[key] += value;
+                        }      
                 }
                 unique_words = um.size();
                 pairs.reserve(unique_words);
                 for (const auto& p : um) pairs.emplace_back(p);
                 pr::printResults(total_words, unique_words, pairs, mode + ".freq");
+                
         }else {
                 cerr << "Unknown mode '" << mode << "'. Supported modes: freqstd, freq, freqstdf" << endl;
                 return 1;
