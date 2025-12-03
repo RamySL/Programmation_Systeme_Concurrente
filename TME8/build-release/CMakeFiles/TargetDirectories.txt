@@ -1,0 +1,4 @@
+/home/ramy/M1/PSCR/PSCR-TME/TME8/build-release/CMakeFiles/test_pipe.dir
+/home/ramy/M1/PSCR/PSCR-TME/TME8/build-release/CMakeFiles/test_pipe2.dir
+/home/ramy/M1/PSCR/PSCR-TME/TME8/build-release/CMakeFiles/edit_cache.dir
+/home/ramy/M1/PSCR/PSCR-TME/TME8/build-release/CMakeFiles/rebuild_cache.dir

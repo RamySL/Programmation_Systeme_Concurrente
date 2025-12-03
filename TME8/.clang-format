@@ -1,0 +1,68 @@
+BasedOnStyle: LLVM
+ColumnLimit: 100
+BraceWrapping:
+  AfterClass: false
+  AfterControlStatement: false
+  AfterEnum: false
+  AfterFunction: false
+  AfterNamespace: false
+  AfterObjCDeclaration: false
+  AfterStruct: false
+  AfterUnion: false
+  AfterExternBlock: false
+  BeforeCatch: false
+  BeforeElse: false
+  IndentBraces: false
+  SplitEmptyFunction: true
+  SplitEmptyRecord: true
+  SplitEmptyNamespace: true
+
+  // Construct shared memory name
+    char shm_name[256];
+    snprintf(shm_name, sizeof(shm_name), "/%s", name);
+    
+    // Open shared memory (without O_CREAT)
+    // Note: On ouvre en RDWR pour pouvoir modifier les compteurs/semaphores
+    // même si l'utilisateur demande O_RDONLY pour le flux de données.
+    int fd = shm_open(shm_name, O_RDWR, 0);
+    if (fd == -1) {
+        // Le segment n'existe pas (pipe_create non appelé ou erreur nom)
+        return nullptr; 
+    }
+
+    // Map the shared memory
+    PipeShm *shm = (PipeShm *)mmap(NULL, sizeof(PipeShm), PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
+    if (shm == MAP_FAILED) {
+        close(fd);
+        return nullptr;
+    }
+
+    // Can close fd after mmap
+    close(fd);
+
+    // Protection par mutex nécessaire car accès concurrent aux compteurs
+    if (sem_wait(&shm->mutex) == -1) {
+        munmap(shm, sizeof(PipeShm));
+        return nullptr;
+    }
+
+    // Increment nbReaders or nbWriters
+    if (oflags == O_RDONLY) {
+        shm->nbReaders++;
+    } else if (oflags == O_WRONLY) {
+        shm->nbWriters++;
+    } else {
+        // Mode non supporté
+        sem_post(&shm->mutex);
+        munmap(shm, sizeof(PipeShm));
+        errno = EINVAL;
+        return nullptr;
+    }
+
+    sem_post(&shm->mutex);
+    
+    // Create and return Pipe handle
+    Pipe *handle = new Pipe();
+    handle->shm = shm;
+    handle->oflags = oflags;
+    return handle;
