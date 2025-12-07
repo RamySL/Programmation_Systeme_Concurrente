@@ -96,22 +96,47 @@ Vertex *deserialize(int fd, off_t offset, std::unordered_map<off_t, Vertex *> &o
                     Graph &graph) {
 
   // 1. Tester le map; si présent rendre la valeur.
+  if (offset_to_vertex.find(offset) != offset_to_vertex.end()) {
+      return offset_to_vertex[offset];
+  }
 
   // 2. Sinon, on doit créer/mettre à jour le noeud dans Graph.
   // Seek à l'offset demandé; lire un header (id, child_count).
+  if (lseek(fd, offset, SEEK_SET) == -1) {
+      perror("lseek deserialize");
+      exit(1);
+  }
+  NodeHeader header;
+  if (read(fd, &header, sizeof(NodeHeader)) != sizeof(NodeHeader)) {
+      perror("read header");
+      exit(1);
+  }
 
   // 3. demander à Graph le Vertex correspondant à id (findNode).
+  Vertex *v = graph.findNode(header.id);
   // 4. Mettre à jour le map offset->Vertex (avant toute récursion).
+  offset_to_vertex[offset] = v;
 
   // 5. en boucle sur child_count,
   // itérer et lire les offsets des enfants (pread recommandé).
   // Pour chaque offset, appeler récursivement deserialize (Attention ça va faire bouger le curseur de fd!)
   // Ajouter les pointeurs vers enfant qui reviennent de la récursion au Vertex en construction.
 
+  // on charge tous les offset du noeud courant, puis on boucle dessus
+  std::vector<off_t> child_offsets(header.child_count);
+  if (header.child_count > 0) {
+      if (read(fd, child_offsets.data(), header.child_count * sizeof(off_t)) != (ssize_t)(header.child_count * sizeof(off_t))) {
+          perror("read child offsets");
+          exit(1);
+      }
+  }
+
+  for (off_t child_offset : child_offsets) {
+      Vertex *child = deserialize(fd, child_offset, offset_to_vertex, graph);
+      v->children.push_back(child);
+  }
+
   // 6. rendre le Vertex construit.                    
-
-  Vertex *v = nullptr;
-
   return v;
 }
 
@@ -125,6 +150,11 @@ void writeBin(const Graph &graph, const std::string &filename) {
   // Skip header: N (size_t)
   // but write a placeholder for now/leave some space
   // TODO
+  size_t placeholder_N = 0;
+  if (write(fd, &placeholder_N, sizeof(size_t)) == -1) {
+      perror("write N placeholder");
+      exit(1);
+  }
 
   // Serialize from node 0 after the header
   // preparation du hash : associe aux pointeurs de Vertex les offsets dans le fichier.
@@ -134,9 +164,17 @@ void writeBin(const Graph &graph, const std::string &filename) {
 
   // N is ptr_to_offset.size() : nombre de noeuds sérialisés
   size_t N = ptr_to_offset.size();
-
   // Write header at file start
   // TODO
+    if (lseek(fd, 0, SEEK_SET) == -1) {
+      perror("lseek start");
+      exit(1);
+  }
+  if (write(fd, &N, sizeof(size_t)) == -1) {
+      perror("write N");
+      exit(1);
+  }
+
 
   close(fd);
 }
@@ -152,12 +190,16 @@ Graph parseBin(const std::string &filename) {
   size_t N;
 
   // TODO
+  if (read(fd, &N, sizeof(size_t)) != sizeof(size_t)) {
+      perror("read N");
+      exit(1);
+  }
 
   // Create graph; on prealloue.
   Graph graph(N);
 
   // Offset de la racine, juste après le N
-  off_t root_offset = -1; // TODO
+  off_t root_offset = sizeof(size_t); // TODO
 
   // préparation du hash : associe aux offset des pointeurs de Vertex.
   std::unordered_map<off_t, Vertex *> offset_to_vertex;
