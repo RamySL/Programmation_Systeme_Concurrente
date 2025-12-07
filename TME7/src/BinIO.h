@@ -29,22 +29,57 @@ struct NodeHeader {
 off_t serialize(int fd, const Vertex *node,
                 std::unordered_map<const Vertex *, off_t> &ptr_to_offset) {
   // 1. Tester le map; si présent rendre la valeur.
+  if (ptr_to_offset.find(node) != ptr_to_offset.end()) {
+      return ptr_to_offset[node];
+  }
 
   // 2. Sinon, on doit créer un nouveau noeud, en fin du fichier.
   // Seek à l'offset de fin, noter cette position : c'est celle du nouveau noeud.
   // L'ajouter au map ptr->offset (immediatement, avant toute récursion).
+  off_t current_offset = lseek(fd, 0, SEEK_END);
+  if (current_offset == -1) {
+      perror("lseek");
+      exit(1);
+  }
+  ptr_to_offset[node] = current_offset;
 
   // 3. Au bon offset écrire le header (id, child_count)
+  NodeHeader header;
+  header.id = node->id;
+  header.child_count = node->children.size();
+  if (write(fd, &header, sizeof(NodeHeader)) == -1) {
+      perror("write header");
+      exit(1);
+  }
 
   // 4. s'assurer de faire grandir le fichier suffisamment pour loger le nouveau noeud mais pas trop.
   // Plusieurs options ici : ftruncate, ou write de zéros (puis seek), ou lseek au delà de la fin et write...
+  // on repmli avec des 0s
+  off_t off = 0;
+  for (size_t i = 0; i < header.child_count; ++i) {
+      if (write(fd, &off, sizeof(off_t)) == -1) {
+          perror("write placeholder");
+          exit(1);
+      }
+  }
+
 
   // 5. en boucle sur child_count (lseek/write ou pwrite recommandé),
   // itérer sur les enfants, appeler récursivement serialize pour chaque enfant. (Attention décale le curseur de fd!)
   // Récupérer l'offset retourné, et l'écrire à la bonne position dans le fichier (après le header, dans le tableau d'offsets).
+  for (size_t i = 0; i < header.child_count; ++i) {
+      off_t child_offset = serialize(fd, node->children[i], ptr_to_offset);
+      // La pos ou ecrire : début du noeud + taille header + i * taille offset
+      off_t write_pos = current_offset + sizeof(NodeHeader) + i * sizeof(off_t);
+      
+      if (pwrite(fd, &child_offset, sizeof(off_t), write_pos) == -1) { // on prefere pwrite qui ne modif pas le curseur
+          perror("pwrite child offset");
+          exit(1);
+      }
+  }
 
   // 6. rendre l'offset du noeud nouvellement sérialisé.
-  return 0;
+  return current_offset;
 }
 
 /**
