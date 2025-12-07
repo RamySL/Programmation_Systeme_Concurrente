@@ -1,0 +1,1 @@
+/usr/bin/c++ -O3 -DNDEBUG -Wall -flto CMakeFiles/mycat.dir/src/mycat.cpp.o -o mycat 
