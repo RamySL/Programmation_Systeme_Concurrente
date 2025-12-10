@@ -12,7 +12,6 @@ volatile sig_atomic_t PV = 3; //chaque process à son propre PV
 
 void attack_handler(int sig) {
     PV--;
-    //std::cout << "je suis " << getpid() << " J'ai reçu un signal [ il me reste " << PV << " ] points de vies" << std::endl;
 }
 
 void attaque(pid_t adversaire) {
@@ -25,10 +24,8 @@ void attaque(pid_t adversaire) {
     if(kill(adversaire, SIGUSR1) < 0) { //-1 est renvoyé appel a échoué 
         // ESRCH dans errno le process cible n'existe pas
         if(errno == ESRCH)
-            exit(0); // on a gagné
+            exit(0); 
     }
-
-    // s'endormer pendant (0.3 à 1) secondes
     pr::randsleep();
 }
 
@@ -54,7 +51,7 @@ void defense_luke() {
     // s'endormer pendant (0.3 à 1) secondes
     pr::randsleep();
     sigdelset(&set, SIGUSR1);
-    // attendre indéfiniment SIGUSR1 (Si on là reçu et il est dans pending on exécute le traitement associé) il sera déliveré
+    
     sigsuspend(&set);
 
     // restaurer le mask vide

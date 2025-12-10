@@ -54,7 +54,7 @@ int main() {
         // Break Point [Arrêt propre improvisionnel]
         if(strcmp(sortie, line.c_str()) == 0)  {
             write(STDOUT_FILENO,"HOME EXIT\n",strlen("HOME EXIT\n"));
-            break;
+            exit(0);
         }
 
         if (line.empty()) continue;
@@ -112,10 +112,9 @@ int main() {
                     }else if(WIFSIGNALED(status)) {
                         interrupt_end(WTERMSIG(status));
                     }
-                    break; // mais pas exit sinon on quitte même notre shell 
+                    break; 
                 }
 
-                // Le cas du pid == 0 (Fils en cours d'exécution nous intééresse pas ici)
             }
         }
 

@@ -1,0 +1,4 @@
+/home/ramy/M1/PSCR/PSCR-TME/TME6/build-release/CMakeFiles/combat.dir
+/home/ramy/M1/PSCR/PSCR-TME/TME6/build-release/CMakeFiles/miniShell.dir
+/home/ramy/M1/PSCR/PSCR-TME/TME6/build-release/CMakeFiles/edit_cache.dir
+/home/ramy/M1/PSCR/PSCR-TME/TME6/build-release/CMakeFiles/rebuild_cache.dir
