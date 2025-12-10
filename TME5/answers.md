@@ -31,7 +31,7 @@ Implemented `void renderThreadPerPixel(const Scene& scene, Image& img)` in Rende
 Ray tracer starting with output 'spheres.bmp', resolution 100x100, spheres 250, mode ThreadPerPixel
 Total time 176ms.
 
-idris-achabou@idris-achabou-LOQ-15IAX9E:~/Documents/M1_STL/PSCR/TME5/build-release$ ./TME5 -m ThreadPerPixel -W 2000 -H 2000
+:~/Documents/M1_STL/PSCR/TME5/build-release$ ./TME5 -m ThreadPerPixel -W 2000 -H 2000
 Ray tracer starting with output 'spheres.bmp', resolution 2000x2000, spheres 250, mode ThreadPerPixel
 terminate called after throwing an instance of 'std::system_error'
   what():  Resource temporarily unavailable
@@ -54,21 +54,6 @@ Total time 280ms.
 On est mieux que la version thread per Row (16 thread on arrive à faire celui de Rowthread 2000)
 
 Implemented `void renderThreadManual(const Scene& scene, Image& img, int nbthread)` in Renderer.
-
-se$ ./TME5 -m ThreadManual
-Ray tracer starting with output 'spheres.bmp', resolution 2000x2000, spheres 250, mode ThreadManual, threads 4
-Total time 520ms.
-idris-achabou@idris-achabou-LOQ-15IAX9E:~/Documents/M1_STL/PSCR/TME5/build-release$ ./TME5 -m ThreadPerRow
-Ray tracer starting with output 'spheres.bmp', resolution 2000x2000, spheres 250, mode ThreadPerRow
-Total time 277ms.
-idris-achabou@idris-achabou-LOQ-15IAX9E:~/Documents/M1_STL/PSCR/TME5/build-release$ ./TME5 -m ThreadManual -n 16
-Ray tracer starting with output 'spheres.bmp', resolution 2000x2000, spheres 250, mode ThreadManual, threads 16
-Total time 289ms.
-idris-achabou@idris-achabou-LOQ-15IAX9E:~/Documents/M1_STL/PSCR/TME5/build-release$ ./TME5 -m ThreadManual -n 32
-Ray tracer starting with output 'spheres.bmp', resolution 2000x2000, spheres 250, mode ThreadManual, threads 32
-Total time 274ms.
-```
-
 
 ## With Thread Pool
 
