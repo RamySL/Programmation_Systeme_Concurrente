@@ -1,1 +1,0 @@
-/usr/bin/c++ -O3 -DNDEBUG -Wall -flto CMakeFiles/combat.dir/src/combat.cpp.o CMakeFiles/combat.dir/src/util/rsleep.cpp.o CMakeFiles/combat.dir/src/util/mtrand.cpp.o -o combat 

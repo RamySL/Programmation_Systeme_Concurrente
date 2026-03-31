@@ -1,3 +1,0 @@
-/home/ramy/M1/PSCR/PSCR-TME/TME4/build-release/CMakeFiles/TME4.dir
-/home/ramy/M1/PSCR/PSCR-TME/TME4/build-release/CMakeFiles/edit_cache.dir
-/home/ramy/M1/PSCR/PSCR-TME/TME4/build-release/CMakeFiles/rebuild_cache.dir

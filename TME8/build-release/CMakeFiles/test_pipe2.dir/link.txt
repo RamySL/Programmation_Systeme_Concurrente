@@ -1,1 +1,0 @@
-/usr/bin/c++ -O3 -DNDEBUG -Wall -flto CMakeFiles/test_pipe2.dir/src/test_pipe2.cpp.o CMakeFiles/test_pipe2.dir/src/pipe2.cpp.o -o test_pipe2  -lpthread -lrt 
