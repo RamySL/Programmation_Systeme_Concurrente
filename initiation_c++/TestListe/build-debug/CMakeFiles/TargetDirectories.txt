@@ -1,3 +1,0 @@
-/home/ramy/M1/PSCR/PSCR-TME/TME1/TestListe/build-debug/CMakeFiles/TestList.dir
-/home/ramy/M1/PSCR/PSCR-TME/TME1/TestListe/build-debug/CMakeFiles/edit_cache.dir
-/home/ramy/M1/PSCR/PSCR-TME/TME1/TestListe/build-debug/CMakeFiles/rebuild_cache.dir
